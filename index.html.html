@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>科技感搜尋網站</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body, html {
+      margin: 0; padding: 0; height: 100%;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-size: cover;
+      background-position: center;
+      transition: background 0.5s ease-in-out;
+      color: #eee;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 30px 20px;
+      background: rgba(0,0,0,0.65);
+      border-radius: 12px;
+      box-shadow: 0 0 20px #0ff;
+      backdrop-filter: blur(6px);
+    }
+    h1 {
+      text-align: center;
+      font-weight: 900;
+      color: #0ff;
+      text-shadow: 0 0 15px #0ff;
+      margin-bottom: 30px;
+    }
+    #searchArea {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    #searchInput {
+      flex-grow: 1;
+      min-width: 250px;
+      padding: 14px 20px;
+      font-size: 18px;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      background: rgba(255 255 255 / 0.1);
+      color: #0ff;
+      box-shadow: 0 0 8px #0ff inset;
+      transition: box-shadow 0.3s ease;
+    }
+    #searchInput:focus {
+      box-shadow: 0 0 15px #0ff inset;
+      background: rgba(255 255 255 / 0.15);
+    }
+    button {
+      padding: 14px 24px;
+      font-size: 18px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(45deg, #00ffff, #0066ff);
+      color: #000;
+      font-weight: 700;
+      box-shadow: 0 0 15px #0ff;
+      transition: background 0.3s ease, color 0.3s ease;
+      user-select: none;
+    }
+    button:hover, button:focus {
+      background: linear-gradient(45deg, #0066ff, #00ffff);
+      color: #fff;
+    }
+    #results {
+      margin-top: 30px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .item {
+      background: rgba(0, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 0 10px #0ff;
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      transition: transform 0.3s ease;
+    }
+    .item:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px #0ff;
+    }
+    .item img {
+      width: 90px;
+      height: 90px;
+      border-radius: 8px;
+      object-fit: cover;
+      box-shadow: 0 0 8px #0ff;
+    }
+    .item-content {
+      flex: 1;
+    }
+    .item-content h3 {
+      margin: 0 0 6px 0;
+      color: #0ff;
+      text-shadow: 0 0 8px #00ffff;
+      font-size: 1.25rem;
+    }
+    .item-content p {
+      margin: 0 0 4px 0;
+      color: #ccc;
+      font-size: 0.95rem;
+    }
+    .item-content small {
+      color: #999;
+      font-size: 0.85rem;
+    }
+    #bgSwitcher {
+      margin: 20px auto 0 auto;
+      text-align: center;
+    }
+    #bgSwitcher select {
+      padding: 8px 15px;
+      font-size: 16px;
+      border-radius: 20px;
+      border: none;
+      outline: none;
+      cursor: pointer;
+      background: rgba(0, 255, 255, 0.2);
+      color: #0ff;
+      box-shadow: 0 0 8px #0ff;
+      transition: background 0.3s ease;
+    }
+    #bgSwitcher select:hover {
+      background: rgba(0, 255, 255, 0.4);
+    }
+    #customBgInput {
+      display: none;
+      margin-top: 10px;
+      border-radius: 12px;
+    }
+    #voiceBtn {
+      background: #00ffff;
+      color: #000;
+      border-radius: 50%;
+      width: 48px;
+      height: 48px;
+      font-size: 22px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 0 12px #0ff;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease;
+    }
+    #voiceBtn:hover {
+      background: #00cccc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" role="main">
+    <h1>科技感搜尋網站</h1>
+
+    <div id="searchArea">
+      <input type="text" id="searchInput" placeholder="輸入關鍵字搜尋..." autocomplete="off" aria-label="搜尋輸入框" />
+      <button id="searchBtn" aria-label="開始搜尋">搜尋</button>
+      <button id="voiceBtn" title="語音輸入 🎤" aria-label="語音輸入按鈕">🎤</button>
+    </div>
+
+    <div id="results" aria-live="polite" aria-atomic="true"></div>
+
+    <div id="bgSwitcher">
+      <label for="bgSelect" style="color:#0ff; margin-right: 8px; font-weight: 700;">切換背景：</label>
+      <select id="bgSelect" aria-label="背景切換選單">
+        <option value="space">太空背景</option>
+        <option value="cyberpunk">賽博龐克背景</option>
+        <option value="ai-tech">AI 科技背景</option>
+        <option value="night">夜間黑背景</option>
+        <option value="custom">自訂圖片背景</option>
+      </select>
+      <input type="file" id="customBgInput" accept="image/*" aria-label="上傳自訂背景圖片" />
+    </div>
+  </div>
+
+<script>
+  // 範例資料（你可自行擴充到1000筆）
+  const data = [
+    { name: "火影忍者", info: "經典忍者動漫", category: "動漫", image: "https://upload.wikimedia.org/wikipedia/en/9/94/NarutoCoverTankobon1.jpg" },
+    { name: "周杰倫", info: "華語流行音樂巨星", category: "藝人", image: "https://upload.wikimedia.org/wikipedia/commons/8/82/Jay_Chou_at_2014.jpg" },
+    { name: "復仇者聯盟", info: "超級英雄大集合", category: "電影", image: "https://upload.wikimedia.org/wikipedia/en/f/f9/The_Avengers_%282012_film%29_poster.jpg" },
+    { name: "英雄聯盟", info: "多人線上戰鬥競技場", category: "遊戲", image: "https://upload.wikimedia.org/wikipedia/en/7/77/League_of_Legends_logo.png" },
+    // 你可繼續擴充此資料陣列...
+  ];
+
+  const resultsDiv = document.getElementById("results");
+  const input = document.getElementById("searchInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const voiceBtn = document.getElementById("voiceBtn");
+  const bgSelect = document.getElementById("bgSelect");
+  const customBgInput = document.getElementById("customBgInput");
+
+  function searchData() {
+    const keyword = input.value.trim().toLowerCase();
+    resultsDiv.innerHTML = "";
+    if (!keyword) {
+      resultsDiv.innerHTML = `<p style="color:#0ff;">請輸入關鍵字。</p>`;
+      return;
+    }
+    const filtered = data.filter(item =>
+      item.name.toLowerCase().includes(keyword) ||
+      item.info.toLowerCase().includes(keyword) ||
+      item.category.toLowerCase().includes(keyword)
+    );
+    if (filtered.length === 0) {
+      resultsDiv.innerHTML = `<p style="color:#0ff;">找不到結果。</p>`;
+      return;
+    }
+    filtered.forEach(item => {
+      const itemDiv = document.createElement("div");
+      itemDiv.className = "item";
+      const img = document.createElement("img");
+      img.src = item.image;
+      img.alt = item.name;
+      const content = document.createElement("div");
+      content.className = "item-content";
+      content.innerHTML = `<h3>${item.name}</h3><p>${item.info}</p><small>分類：${item.category}</small>`;
+      itemDiv.appendChild(img);
+      itemDiv.appendChild(content);
+      resultsDiv.appendChild(itemDiv);
+    });
+  }
+
+  // 按鈕與 Enter 鍵事件
+  searchBtn.addEventListener("click", searchData);
+  input.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      searchData();
+    }
+  });
+
+  // 語音輸入
+  if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'zh-TW';
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    voiceBtn.addEventListener("click", () => {
+      recognition.start();
+      voiceBtn.textContent = "🎙️…";
+      voiceBtn.disabled = true;
+    });
+
+    recognition.onresult = (event) => {
+      const speechResult = event.results[0][0].transcript;
+      input.value = speechResult;
+      searchData();
+    };
+
+    recognition.onerror = (event) => {
+      alert("語音輸入錯誤：" + event.error);
+    };
+
+    recognition.onend = () => {
+      voiceBtn.textContent = "🎤";
+      voiceBtn.disabled = false;
+    };
+  } else {
+    voiceBtn.style.display = 'none';
+  }
+
+  // 背景圖片
+  const backgrounds = {
+    space: "url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=1920&q=80')",
+    cyberpunk: "url('https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1920&q=80')",
+    'ai-tech': "url('https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1920&q=80')",
+    night: "url('https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1920&q=80')",
+    custom: ""
+  };
+
+  function setBackground(key) {
+    if (key === 'custom' && customBgInput.files.length > 0) {
+      const file = customBgInput.files[0];
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        document.body.style.backgroundImage = `url('${e.target.result}')`;
+      };
+      reader.readAsDataURL(file);
+    } else {
+      document.body.style.backgroundImage = backgrounds[key] || backgrounds.space;
+    }
+  }
+
+  bgSelect.addEventListener("change", () => {
+    if (bgSelect.value === 'custom') {
+      customBgInput.style.display = 'inline-block';
+    } else {
+      customBgInput.style.display = 'none';
+      setBackground(bgSelect.value);
+    }
+  });
+
+  customBgInput.addEventListener("change", () => {
+    setBackground('custom');
+  });
+
+  setBackground('space');  // 預設太空背景
+
+</script>
+
+</body>
+</html>
+
+
